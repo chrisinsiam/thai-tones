@@ -1,4 +1,5 @@
 import { consonantsOfClass } from '../../core/consonants.ts';
+import { iconChevronDown, iconChevronUp } from '../icons.ts';
 
 export interface ConsonantClassChartHandle {
   setVisible(visible: boolean): void;
@@ -9,14 +10,14 @@ const GROUPS: Array<{ label: string; chars: string }> = [
   { label: 'Mid', chars: consonantsOfClass('mid').map((c) => c.char).join(' ') },
   { label: 'High', chars: consonantsOfClass('high').map((c) => c.char).join(' ') },
   {
-    label: 'Low — sonorant',
+    label: 'Low sonorant',
     chars: consonantsOfClass('low')
       .filter((c) => c.lowSubclass === 'sonorant')
       .map((c) => c.char)
       .join(' '),
   },
   {
-    label: 'Low — paired',
+    label: 'Low paired',
     chars: consonantsOfClass('low')
       .filter((c) => c.lowSubclass === 'paired')
       .map((c) => c.char)
@@ -31,14 +32,16 @@ export function renderConsonantClassChart(
   onToggle: (visible: boolean) => void,
 ): ConsonantClassChartHandle {
   const wrap = document.createElement('div');
-  wrap.className = 'scaffold';
+  wrap.className = 'scaffold-toggle-row';
 
   const toggleBtn = document.createElement('button');
   toggleBtn.type = 'button';
-  toggleBtn.className = 'scaffold-toggle';
+  toggleBtn.className = 'btn btn-secondary btn-block';
+  toggleBtn.style.margin = '0';
 
   const chart = document.createElement('div');
-  chart.className = 'scaffold-chart class-chart';
+  chart.className = 'card class-chart';
+  chart.style.marginBottom = '16px';
   chart.innerHTML = GROUPS.map(
     (g) => `<div class="class-chart-row"><span class="class-chart-label">${g.label}</span><span class="class-chart-chars">${g.chars}</span></div>`,
   ).join('');
@@ -47,8 +50,8 @@ export function renderConsonantClassChart(
 
   function applyVisible(next: boolean): void {
     visible = next;
-    chart.style.display = next ? 'block' : 'none';
-    toggleBtn.textContent = next ? 'Hide consonant class chart' : 'Show consonant class chart';
+    chart.style.display = next ? 'flex' : 'none';
+    toggleBtn.innerHTML = `${next ? 'Hide consonant chart' : 'Show consonant chart'} ${next ? iconChevronUp() : iconChevronDown()}`;
   }
   applyVisible(initiallyVisible);
 
@@ -58,8 +61,8 @@ export function renderConsonantClassChart(
     onToggle(next);
   });
 
-  wrap.append(toggleBtn, chart);
-  container.appendChild(wrap);
+  wrap.append(toggleBtn);
+  container.append(wrap, chart);
 
   return {
     setVisible: applyVisible,

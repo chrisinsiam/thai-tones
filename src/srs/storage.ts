@@ -1,5 +1,6 @@
 import { enumerateRulePaths, rulePathId } from '../core/rulePaths.ts';
 import { defaultStats, recordAnswer, type RulePathStats } from './stats.ts';
+import { bumpDailyAndStreak as bumpDailyAndStreakPure, type DailyState, type StreakState } from './streak.ts';
 
 const STORAGE_KEY = 'thai-tones:v1:state';
 const SESSION_LOG_CAP = 500;
@@ -24,6 +25,8 @@ export interface PersistedState {
   subSkillStats: Record<SubSkillCategory, Record<string, RulePathStats>>;
   preferences: Preferences;
   sessionLog: SessionLogEntry[];
+  streak: StreakState;
+  daily: DailyState;
 }
 
 export function defaultState(): PersistedState {
@@ -38,6 +41,8 @@ export function defaultState(): PersistedState {
     subSkillStats: { classId: {}, liveDeadId: {}, markId: {} },
     preferences: { scaffoldVisible: true, classChartVisible: true },
     sessionLog: [],
+    streak: { current: 0, longest: 0, lastDate: '' },
+    daily: { date: '', count: 0 },
   };
 }
 
@@ -54,6 +59,8 @@ function mergeWithDefaults(parsed: Partial<PersistedState>): PersistedState {
     },
     preferences: { ...base.preferences, ...parsed.preferences },
     sessionLog: parsed.sessionLog ?? base.sessionLog,
+    streak: { ...base.streak, ...parsed.streak },
+    daily: { ...base.daily, ...parsed.daily },
   };
 }
 
@@ -115,4 +122,10 @@ export function setScaffoldVisible(state: PersistedState, visible: boolean): Per
 
 export function setClassChartVisible(state: PersistedState, visible: boolean): PersistedState {
   return { ...state, preferences: { ...state.preferences, classChartVisible: visible } };
+}
+
+/** Bumps today's answer count and extends/resets the day-streak. Called once per answer, after recording rule/sub-skill stats. */
+export function bumpDailyAndStreak(state: PersistedState, now: number = Date.now()): PersistedState {
+  const { daily, streak } = bumpDailyAndStreakPure(state.daily, state.streak, now);
+  return { ...state, daily, streak };
 }

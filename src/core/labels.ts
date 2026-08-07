@@ -23,3 +23,5 @@ export const TONE_LABELS: Record<Tone, string> = {
   high: 'High',
   rising: 'Rising',
 };
+
+export const TONE_ORDER: Tone[] = ['mid', 'low', 'falling', 'high', 'rising'];

@@ -24,7 +24,7 @@ class MemoryStorage implements Storage {
 
 (globalThis as unknown as { localStorage: Storage }).localStorage = new MemoryStorage();
 
-const { defaultState, loadState, saveState, recordRulePathAnswer, recordSubSkillAnswer, setScaffoldVisible } =
+const { defaultState, loadState, saveState, recordRulePathAnswer, recordSubSkillAnswer, setScaffoldVisible, bumpDailyAndStreak } =
   await import('../src/srs/storage.ts');
 const { enumerateRulePaths, rulePathId } = await import('../src/core/rulePaths.ts');
 
@@ -40,6 +40,22 @@ describe('defaultState', () => {
     for (const id of ids) {
       expect(state.rulePathStats[id]).toEqual({ id, attempts: 0, correct: 0, ema: 0.5, lastSeenAt: 0 });
     }
+  });
+
+  it('seeds empty streak and daily tracking', () => {
+    const state = defaultState();
+    expect(state.streak).toEqual({ current: 0, longest: 0, lastDate: '' });
+    expect(state.daily).toEqual({ date: '', count: 0 });
+  });
+});
+
+describe('bumpDailyAndStreak', () => {
+  it('extends streak and daily count, immutably', () => {
+    const before = defaultState();
+    const after = bumpDailyAndStreak(before, new Date('2026-03-01T12:00:00').getTime());
+    expect(after.daily).toEqual({ date: '2026-03-01', count: 1 });
+    expect(after.streak).toEqual({ current: 1, longest: 1, lastDate: '2026-03-01' });
+    expect(before.daily).toEqual({ date: '', count: 0 });
   });
 });
 

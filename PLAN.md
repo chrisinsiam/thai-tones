@@ -64,3 +64,22 @@ To run it: `npm run dev`, open the printed localhost URL.
 - Cloud TTS provider (see "TTS — descoped for v1" above) if audio is still wanted.
 - The mutating-vowel set (เ-ะ, แ-ะ, โ-ะ, เ-าะ, เ-อะ) and the fuller canonical consonant list, both cut for v1 scope.
 - A "real vocabulary" transfer-practice mode, layered on top of the rule-engine drills.
+
+## v2: Visual + engagement redesign
+
+Implemented from a Claude Design project (`Thai Tones.dc.html`, in the linked claude.ai/design project — that file is a design reference, not part of the running app). Kept all v1 core logic (rule engine, scheduler, storage schema) and rebuilt the UI + added new engagement features on top.
+
+**New features:**
+- **Weak spots mode** (`/drill/weak`) — drills only combined-drill rule-paths currently below 60% accuracy (weakest-first), falling back to full random practice with a notice when nothing qualifies yet. `src/ui/modes.ts` → `weakRulePathIds()`.
+- **Daily streak + goal tracking** — `src/srs/streak.ts` (pure date/streak math, fully unit tested) plus `streak`/`daily` fields on `PersistedState`. A streak stays "active" if its last active day was today or yesterday (one day's grace before it lapses).
+- **Celebration toasts** — fires once when the daily goal is first reached that day, or on every 7-day streak milestone. Tunable via `src/config.ts` (`DAILY_GOAL`, `CELEBRATIONS_ENABLED`) — no in-app settings UI, matching the source design (these were design-tool-editable props there).
+- **Answer-choice coloring** — on answering, the correct choice turns green and a wrong pick turns red (others dim), in addition to the existing text feedback card.
+
+**Architecture change:** the four separate per-mode view files were replaced by one config-driven system:
+- `src/ui/modes.ts` — `MODE_CONFIG` record (combined/class/livedead/mark/weakspots), each entry declaring its question pool, choice set, question generator, and stats bucket.
+- `src/ui/views/DrillView.ts` — one generic drill screen (`createDrillView(modeKey)`) driven by whichever mode config is passed in.
+- `src/ui/components/AnswerChoices.ts` replaced the two prior answer-button components (5-tone `AnswerButtons`, 3-choice `ChoiceButtons`) with one generic choice-list component supporting the new correct/incorrect coloring.
+
+**Visual design:** ported the "Classical" design-system tokens/components (Cormorant Garamond + Lora fonts, warm gold accent, card/button/table classes) into `src/style.css`. Note this is a light-only theme (no dark-mode variant in the source design), a deliberate change from v1's light/dark-aware palette.
+
+**Verified:** all 66 tests pass, clean type-check, and a full manual walkthrough in-browser at mobile width covering: combined drill (correct + incorrect coloring, streak chip updates), daily-goal toast (fires exactly at the configured count, dismissible), weak-spots mode (correctly re-drilled a rule-path answered wrong earlier), all three sub-skill drills, and the redesigned Stats view (weakest-first sorted cards with correct color-coded accuracy bars).
