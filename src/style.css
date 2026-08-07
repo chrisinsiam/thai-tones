@@ -5,6 +5,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Lora:wght@400;600&display=swap');
 
 :root {
+  color-scheme: light dark;
+
   --color-bg: #f3f2f2;
   --color-surface: #eae9e9;
   --color-text: #201f1d;
@@ -34,7 +36,8 @@
 
   /* Semantic feedback colors - not part of the source token set, added to
      match the exact oklch values the design's inline JS used for correct/
-     incorrect answer states. */
+     incorrect answer states. Fixed-lightness oklch reads reasonably on both
+     a light and dark surface, so these aren't redefined below. */
   --color-success: oklch(52% 0.09 145);
   --color-error: oklch(50% 0.14 29);
 
@@ -56,6 +59,32 @@
   --shadow-sm: 0 1px 2px color-mix(in srgb, #2d2b2b 14%, transparent);
   --shadow-md: 0 3px 10px color-mix(in srgb, #2d2b2b 16%, transparent);
   --shadow-lg: 0 12px 32px color-mix(in srgb, #2d2b2b 22%, transparent);
+}
+
+/* Dark variant of the same palette, same warm/gold character - the accent
+   ramp is mirrored (100<->900 etc.) so every existing usage (light tint for
+   a bg, dark shade for text, or vice versa) stays semantically correct
+   without touching any component CSS. Follows the OS/browser preference
+   automatically; there's no in-app theme toggle. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #1c1a18;
+    --color-surface: #262320;
+    --color-text: #f2efea;
+    --color-accent: #e1ad66;
+    --color-accent-2: #dbaf70;
+    --color-divider: color-mix(in srgb, #f2efea 16%, transparent);
+
+    --color-accent-100: #3a270d;
+    --color-accent-200: #5a3b0a;
+    --color-accent-300: #7d5411;
+    --color-accent-400: #a06f24;
+    --color-accent-500: #c28d41;
+    --color-accent-600: #e1ad66;
+    --color-accent-700: #facb8d;
+    --color-accent-800: #ffe3bf;
+    --color-accent-900: #fff3e4;
+  }
 }
 
 *, *::before, *::after {
@@ -280,7 +309,7 @@ button { font: inherit; }
   font-variant-numeric: tabular-nums;
 }
 
-.drill-body { padding: 20px 20px 100px; }
+.drill-body { padding: 20px 20px 120px; }
 
 .drill-hint {
   opacity: 0.65;
@@ -422,11 +451,27 @@ button { font: inherit; }
 
 .feedback-breakdown { margin: 2px 0 0; opacity: 0.7; font-size: 13px; }
 
+/* Fixed (not sticky) to the viewport bottom: on a drill screen taller than
+   one phone screen, sticky only "catches" once you scroll toward it, so it
+   starts below the fold and needs a scroll to reach. Fixed keeps it tappable
+   from the moment you answer, regardless of scroll position or content
+   height. It spans the full viewport width so it stays centered/visible
+   even though the rest of the app is column-constrained to #app-inner. */
 .next-button-wrap {
-  position: sticky;
+  position: fixed;
+  left: 0;
+  right: 0;
   bottom: 0;
-  padding: 14px 20px 20px;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  padding: 14px 20px calc(20px + env(safe-area-inset-bottom, 0px));
   background: linear-gradient(to top, var(--color-bg) 65%, transparent);
+}
+
+.next-button-wrap .btn {
+  width: 100%;
+  max-width: 440px;
 }
 
 /* — stats — */
