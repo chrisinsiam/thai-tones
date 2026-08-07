@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TTS spike — Thai Tones</title>
+    <style>
+      body { font-family: -apple-system, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+      table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+      td, th { padding: 8px; border-bottom: 1px solid #ccc; text-align: left; }
+      .thai { font-size: 28px; }
+      button { padding: 6px 14px; cursor: pointer; }
+      #voiceInfo { color: #666; font-size: 14px; margin-top: 12px; }
+    </style>
+  </head>
+  <body>
+    <h1>TTS Spike</h1>
+    <p>
+      Purpose: before building the rest of the drill app, confirm that the Thai
+      voice available to <code>speechSynthesis</code> renders the tone correctly
+      on engineered (possibly nonsense) syllables, not just real vocabulary.
+      For each row below, click Play, listen, and judge whether the spoken tone
+      matches the "expected tone" column.
+    </p>
+    <p id="voiceInfo">Loading voices…</p>
+    <table>
+      <thead>
+        <tr><th>Syllable</th><th>Expected tone</th><th>Rule path</th><th></th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <script type="module" src="/src/spike.ts"></script>
+  </body>
+</html>
