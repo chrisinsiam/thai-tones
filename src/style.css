@@ -1,8 +1,11 @@
-/* Classical design system — ported from the imported Claude Design project
-   (_ds/classical-.../styles.css). Tokens and component classes (.card, .btn,
+/* Classical design system — ported from a Claude Design project (the design
+   source isn't vendored here). Tokens and component classes (.card, .btn,
    .table, .tag, .hr) are kept close to the source; everything below the
    "App-specific" divider is new, built with those same tokens. */
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Lora:wght@400;500;600&display=swap');
+/* Fonts are bundled from @fontsource (devDependencies) rather than fetched from
+   Google at runtime: no flash of fallback text on a cold start, and the app
+   still looks like itself offline. Imported from main.ts - latin subsets only,
+   since Thai glyphs come from the system font either way. */
 
 :root {
   color-scheme: light dark;
@@ -259,6 +262,68 @@ button { font: inherit; }
 }
 .goal-dot.filled { background: var(--color-accent); border-color: var(--color-accent); }
 
+/* Replaces the dots once the daily goal is too large to count at a glance. */
+.goal-bar {
+  height: 8px;
+  margin: 0 2px 24px;
+  border-radius: 4px;
+  background: var(--color-divider);
+  overflow: hidden;
+}
+.goal-bar-fill { height: 100%; background: var(--color-accent); }
+
+/* — 7-day activity — */
+.activity-strip {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 2px 22px;
+  height: 48px;
+}
+
+.activity-day {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  height: 100%;
+}
+
+.activity-bar {
+  width: 100%;
+  max-width: 26px;
+  border-radius: 3px;
+  background: var(--color-divider);
+}
+.activity-bar.filled { background: var(--color-accent); }
+
+.activity-label { font-size: 10px; opacity: 0.45; line-height: 1; }
+
+/* — home topline — */
+.home-topline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.home-settings-btn {
+  flex: none;
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 19px;
+  line-height: 1;
+  opacity: 0.55;
+}
+
+.home-nav-card.is-empty {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .home-nav-card {
   cursor: pointer;
   text-align: left;
@@ -307,6 +372,105 @@ button { font: inherit; }
   align-items: center;
   gap: 4px;
   font-variant-numeric: tabular-nums;
+}
+
+.drill-topbar-right { display: flex; align-items: center; gap: 12px; }
+
+/* — round — */
+.round-progress {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.round-timer {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-divider);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.round-timer-fill {
+  height: 100%;
+  background: var(--color-accent);
+  transform-origin: left center;
+  transform: scaleX(1);
+}
+
+/* — round summary — */
+.summary-scoreboard {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  align-items: center;
+  padding: 20px 16px;
+  margin-bottom: 12px;
+}
+
+.summary-metric { text-align: center; }
+
+.summary-metric-value {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 34px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-metric-label {
+  font-size: 12px;
+  opacity: 0.6;
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+}
+
+.summary-trend { margin: 0 0 4px; font-size: 15px; opacity: 0.8; }
+.summary-trend.is-good { color: var(--color-success); opacity: 1; font-weight: 600; }
+
+.summary-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 22px;
+}
+.summary-actions .btn { margin: 0; padding: 15px; font-size: 16px; }
+
+/* — settings — */
+/* .card defaults to a column; these rows need the control beside the label. */
+.setting-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: 16px;
+  margin-bottom: 8px;
+  padding: 14px;
+  cursor: pointer;
+}
+.setting-row > div { flex: 1; }
+
+.setting-number {
+  flex: none;
+  width: 74px;
+  padding: 9px 10px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  text-align: center;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-sm);
+}
+
+.setting-check {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--color-accent);
+  cursor: pointer;
 }
 
 .drill-body { padding: 20px 20px 120px; }
@@ -490,3 +654,20 @@ button { font: inherit; }
 .stats-row-accuracy { font-variant-numeric: tabular-nums; font-size: 14px; flex: none; }
 .stats-row-bar { height: 4px; background: var(--color-divider); border-radius: 2px; overflow: hidden; }
 .stats-row-bar-fill { height: 100%; }
+
+/* — reduced motion — */
+/* The round timer is the only continuously animating element; when motion is
+   reduced it still drains, just in discrete steps rather than a smooth sweep,
+   so the remaining time stays readable without the moving edge. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .round-timer-fill {
+    transition-timing-function: steps(10, end) !important;
+  }
+}

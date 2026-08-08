@@ -29,7 +29,7 @@ export interface ModeConfig {
   statsBucket: (persisted: PersistedState) => Record<string, RulePathStats>;
   choiceSet: ChoiceItem[];
   generate: (id: string) => DrillQuestion;
-  record: (state: PersistedState, id: string, correct: boolean, now: number) => PersistedState;
+  record: (state: PersistedState, id: string, correct: boolean, now: number, elapsedMs?: number) => PersistedState;
   fallbackNotice?: (persisted: PersistedState) => string | null;
 }
 
@@ -48,6 +48,12 @@ export function weakRulePathIds(persisted: PersistedState): string[] {
     .sort((a, b) => persisted.rulePathStats[a].ema - persisted.rulePathStats[b].ema);
 }
 
+/** The one-line "why this tone" explanation for a rule-path, shared by the drill feedback and the round summary. */
+export function describeRulePath(id: string): string {
+  const path = parseRulePathId(id);
+  return `${CLASS_LABELS[path.class]} class · ${SYLLABLE_LABELS[path.syllable]} syllable · ${MARK_LABELS[path.mark]}`;
+}
+
 function generateRulePathQuestion(id: string): DrillQuestion {
   const path = parseRulePathId(id);
   const inst = generateSyllable(path);
@@ -56,7 +62,7 @@ function generateRulePathQuestion(id: string): DrillQuestion {
     syllableText: inst.display,
     correctValue: inst.tone,
     correctLabel: TONE_LABELS[inst.tone],
-    breakdown: `${CLASS_LABELS[path.class]} class · ${SYLLABLE_LABELS[path.syllable]} syllable · ${MARK_LABELS[path.mark]}`,
+    breakdown: describeRulePath(id),
   };
 }
 
@@ -72,7 +78,7 @@ export const MODE_CONFIG: Record<string, ModeConfig> = {
     statsBucket: (p) => p.rulePathStats,
     choiceSet: TONE_CHOICES,
     generate: generateRulePathQuestion,
-    record: (p, id, correct, now) => recordRulePathAnswer(p, id, correct, now),
+    record: (p, id, correct, now, ms) => recordRulePathAnswer(p, id, correct, now, 'combined', ms),
   },
 
   class: {
@@ -97,7 +103,7 @@ export const MODE_CONFIG: Record<string, ModeConfig> = {
         breakdown: null,
       };
     },
-    record: (p, id, correct, now) => recordSubSkillAnswer(p, 'classId', id, correct, now),
+    record: (p, id, correct, now, ms) => recordSubSkillAnswer(p, 'classId', id, correct, now, 'class', ms),
   },
 
   livedead: {
@@ -124,7 +130,7 @@ export const MODE_CONFIG: Record<string, ModeConfig> = {
         breakdown: null,
       };
     },
-    record: (p, id, correct, now) => recordSubSkillAnswer(p, 'liveDeadId', id, correct, now),
+    record: (p, id, correct, now, ms) => recordSubSkillAnswer(p, 'liveDeadId', id, correct, now, 'livedead', ms),
   },
 
   mark: {
@@ -155,7 +161,7 @@ export const MODE_CONFIG: Record<string, ModeConfig> = {
         breakdown: null,
       };
     },
-    record: (p, id, correct, now) => recordSubSkillAnswer(p, 'markId', id, correct, now),
+    record: (p, id, correct, now, ms) => recordSubSkillAnswer(p, 'markId', id, correct, now, 'mark', ms),
   },
 
   weakspots: {
@@ -170,7 +176,7 @@ export const MODE_CONFIG: Record<string, ModeConfig> = {
     statsBucket: (p) => p.rulePathStats,
     choiceSet: TONE_CHOICES,
     generate: generateRulePathQuestion,
-    record: (p, id, correct, now) => recordRulePathAnswer(p, id, correct, now),
+    record: (p, id, correct, now, ms) => recordRulePathAnswer(p, id, correct, now, 'weakspots', ms),
     fallbackNotice: (persisted) =>
       weakRulePathIds(persisted).length === 0 ? 'No weak spots yet — showing full random practice instead.' : null,
   },

@@ -56,7 +56,9 @@ The Phase-0 spike (`spike.html` / `src/spike.ts`, kept in the repo as a record o
 
 ## Status: v1 complete
 
-56 tests passing (`npx vitest run`), clean type-check (`npx tsc --noEmit`). Manually verified end-to-end in-browser: syllable generation and rendering, correct/incorrect answer checking against hand-derived expected tones (including the low-class mai-ek/mai-tho crossover), all three sub-skill drills, stats persistence across reload, and the auto-hide-scaffold streak behavior (verified it fires exactly at 5 correct in a row and resets on a miss).
+(Superseded — current work is tracked in [PLAN-v3.md](PLAN-v3.md).)
+
+Tests passing at the time (`npx vitest run`), clean type-check (`npx tsc --noEmit`). Manually verified end-to-end in-browser: syllable generation and rendering, correct/incorrect answer checking against hand-derived expected tones (including the low-class mai-ek/mai-tho crossover), all three sub-skill drills, stats persistence across reload, and the auto-hide-scaffold streak behavior (verified it fires exactly at 5 correct in a row and resets on a miss).
 
 To run it: `npm run dev`, open the printed localhost URL.
 
@@ -80,6 +82,6 @@ Implemented from a Claude Design project (`Thai Tones.dc.html`, in the linked cl
 - `src/ui/views/DrillView.ts` — one generic drill screen (`createDrillView(modeKey)`) driven by whichever mode config is passed in.
 - `src/ui/components/AnswerChoices.ts` replaced the two prior answer-button components (5-tone `AnswerButtons`, 3-choice `ChoiceButtons`) with one generic choice-list component supporting the new correct/incorrect coloring.
 
-**Visual design:** ported the "Classical" design-system tokens/components (Cormorant Garamond + Lora fonts, warm gold accent, card/button/table classes) into `src/style.css`. Note this is a light-only theme (no dark-mode variant in the source design), a deliberate change from v1's light/dark-aware palette.
+**Visual design:** ported the "Classical" design-system tokens/components (Cormorant Garamond + Lora fonts, warm gold accent, card/button/table classes) into `src/style.css`. This shipped as a light-only theme, since the source design had no dark variant; an automatic dark palette was added afterwards in `48799af`, mirroring the accent ramp so the component CSS didn't have to change.
 
-**Verified:** all 66 tests pass, clean type-check, and a full manual walkthrough in-browser at mobile width covering: combined drill (correct + incorrect coloring, streak chip updates), daily-goal toast (fires exactly at the configured count, dismissible), weak-spots mode (correctly re-drilled a rule-path answered wrong earlier), all three sub-skill drills, and the redesigned Stats view (weakest-first sorted cards with correct color-coded accuracy bars).
+**Verified:** the suite passed (33 `it()` blocks at the time), clean type-check, and a full manual walkthrough in-browser at mobile width covering: combined drill (correct + incorrect coloring, streak chip updates), daily-goal toast (fires exactly at the configured count, dismissible), weak-spots mode (correctly re-drilled a rule-path answered wrong earlier), all three sub-skill drills, and the redesigned Stats view (weakest-first sorted cards with correct color-coded accuracy bars).

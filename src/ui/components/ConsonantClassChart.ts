@@ -43,7 +43,7 @@ export function renderConsonantClassChart(
   chart.className = 'card class-chart';
   chart.style.marginBottom = '16px';
   chart.innerHTML = GROUPS.map(
-    (g) => `<div class="class-chart-row"><span class="class-chart-label">${g.label}</span><span class="class-chart-chars">${g.chars}</span></div>`,
+    (g) => `<div class="class-chart-row"><span class="class-chart-label">${g.label}</span><span class="class-chart-chars" lang="th">${g.chars}</span></div>`,
   ).join('');
 
   let visible = initiallyVisible;
