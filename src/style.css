@@ -94,8 +94,27 @@
   box-sizing: border-box;
 }
 
+/* Lock touch dragging to the vertical axis. The layout has no horizontal
+   overflow at any phone width, so a sideways drag was never scrolling to
+   anything - it was just the browser letting the page slide, which is the
+   single biggest tell that this isn't a native app. `pinch-zoom` is kept in
+   the list deliberately: this app is about a tone mark sitting above a
+   consonant, so being able to zoom in on one matters more than the last bit
+   of gesture polish. `overscroll-behavior-x` kills the sideways rubber-band
+   if content ever does exceed the viewport. Vertical bounce is left alone -
+   native iOS scroll views bounce, so removing it would feel less native, not
+   more. */
+html {
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: none;
+}
+
 body {
   margin: 0;
+  /* Guard: clips rather than scrolls if a future element overruns the width.
+     `clip` instead of `hidden` so it doesn't become a scroll container and
+     break the sticky toast. */
+  overflow-x: clip;
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-body);
